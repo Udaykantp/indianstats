@@ -26,6 +26,7 @@ import {
   ReportType,
   SarkariPost,
 } from '../types/portal';
+import { resolveOfficialUrl } from '../utils/officialLinks';
 import { formatSafeIsoDate } from '../utils/safeHelpers';
 
 const DEFAULT_FORM: NewPostInput = {
@@ -820,6 +821,7 @@ export const AdminView: React.FC = () => {
                 const isCloud = firestorePostIds.has(p.id);
                 const isEditing = editingPostId === p.id;
                 const isSaving = savingLinkId === p.id;
+                const safeApplyUrl = resolveOfficialUrl(p.applyUrl, p.officialWebsite);
 
                 return (
                   <li key={p.id} className="px-4 sm:px-5 py-3.5 space-y-3">
@@ -830,29 +832,36 @@ export const AdminView: React.FC = () => {
                         </p>
                         <p className="text-stone-500 dark:text-stone-400 font-mono-tabular mt-0.5 break-all sm:truncate">
                           {p.section} · {p.category} ·{' '}
-                          {isCloud ? 'Live Cloud' : p.source === 'live_sync' ? 'Auto-Sync' : 'Catalog'} ·{' '}
-                          <a
-                            href={p.applyUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="underline decoration-stone-400 hover:text-[#8B1E24] dark:hover:text-[#F87171]"
-                          >
-                            {p.applyUrl}
-                          </a>
+                          {isCloud ? 'Live Cloud' : p.source === 'live_sync' ? 'Auto-Sync' : 'Catalog'}
+                          {safeApplyUrl ? (
+                            <>
+                              {' · '}
+                              <a
+                                href={safeApplyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline decoration-stone-400 hover:text-[#8B1E24] dark:hover:text-[#F87171]"
+                              >
+                                {safeApplyUrl}
+                              </a>
+                            </>
+                          ) : null}
                         </p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
-                        <a
-                          href={p.applyUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Open live link for ${p.title}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-stone-300 dark:border-stone-700 px-2.5 py-2 sm:py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:border-[#8B1E24] dark:hover:border-[#E05A5F] transition-colors whitespace-nowrap shrink-0"
-                        >
-                          <span>Test</span>
-                          <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-                        </a>
+                        {safeApplyUrl && (
+                          <a
+                            href={safeApplyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open live link for ${p.title}`}
+                            className="inline-flex items-center gap-1 rounded-lg border border-stone-300 dark:border-stone-700 px-2.5 py-2 sm:py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:border-[#8B1E24] dark:hover:border-[#E05A5F] transition-colors whitespace-nowrap shrink-0"
+                          >
+                            <span>Test</span>
+                            <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                          </a>
+                        )}
                         <button
                           type="button"
                           onClick={() => startEditingLinks(p)}

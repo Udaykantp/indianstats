@@ -81,32 +81,46 @@ export const CalendarReminderModal: React.FC<CalendarReminderModalProps> = ({
   const [testingPush, setTestingPush] = useState<boolean>(false);
   const [mutatingStatus, setMutatingStatus] = useState<boolean>(false);
 
-  // Sync modal form state whenever target milestone/reminder changes
+  const milestoneRef = React.useRef(milestone);
+  milestoneRef.current = milestone;
+  const existingReminderRef = React.useRef(existingReminder);
+  existingReminderRef.current = existingReminder;
+  const upcomingMilestonesRef = React.useRef(upcomingMilestones);
+  upcomingMilestonesRef.current = upcomingMilestones;
+
+  const targetMilestoneId = milestone?.id ?? null;
+  const targetReminderId = existingReminder?.id ?? null;
+
+  // Sync modal form state only when opened or target milestone/reminder ID changes
   useEffect(() => {
     if (!open) return;
 
-    if (milestone) {
-      setSelectedMilestoneId(milestone.id);
-      setCustomTitle(milestone.title);
-      setCustomOrg(milestone.board);
-      setExamDateIso(existingReminder?.examDateIso || milestone.date);
-      setExamTime(existingReminder?.examTime || DEFAULT_EXAM_TIME);
-      setLeadHours(existingReminder?.leadHours || DEFAULT_LEAD_HOURS);
+    const currentMilestone = milestoneRef.current;
+    const currentReminder = existingReminderRef.current;
+    const currentUpcoming = upcomingMilestonesRef.current;
+
+    if (currentMilestone) {
+      setSelectedMilestoneId(currentMilestone.id);
+      setCustomTitle(currentMilestone.title);
+      setCustomOrg(currentMilestone.board);
+      setExamDateIso(currentReminder?.examDateIso || currentMilestone.date);
+      setExamTime(currentReminder?.examTime || DEFAULT_EXAM_TIME);
+      setLeadHours(currentReminder?.leadHours || DEFAULT_LEAD_HOURS);
       return;
     }
 
-    if (existingReminder) {
+    if (currentReminder) {
       setSelectedMilestoneId('');
-      setCustomTitle(existingReminder.examTitle);
-      setCustomOrg(existingReminder.organization);
-      setExamDateIso(existingReminder.examDateIso);
-      setExamTime(existingReminder.examTime || DEFAULT_EXAM_TIME);
-      setLeadHours(existingReminder.leadHours || DEFAULT_LEAD_HOURS);
+      setCustomTitle(currentReminder.examTitle);
+      setCustomOrg(currentReminder.organization);
+      setExamDateIso(currentReminder.examDateIso);
+      setExamTime(currentReminder.examTime || DEFAULT_EXAM_TIME);
+      setLeadHours(currentReminder.leadHours || DEFAULT_LEAD_HOURS);
       return;
     }
 
     // Custom composer mode: pre-select first upcoming milestone if available
-    const firstUpcoming = upcomingMilestones[0];
+    const firstUpcoming = currentUpcoming[0];
     if (firstUpcoming) {
       setSelectedMilestoneId(firstUpcoming.id);
       setCustomTitle(firstUpcoming.title);
@@ -122,7 +136,7 @@ export const CalendarReminderModal: React.FC<CalendarReminderModalProps> = ({
       setExamTime(DEFAULT_EXAM_TIME);
       setLeadHours(DEFAULT_LEAD_HOURS);
     }
-  }, [open, milestone, existingReminder, upcomingMilestones, todayIso]);
+  }, [open, targetMilestoneId, targetReminderId, todayIso]);
 
   // Close on Escape key
   useEffect(() => {

@@ -32,6 +32,7 @@ import {
   ScheduledExamReminder,
   sanitizeId,
 } from '../types/portal';
+import { resolveOfficialUrl } from '../utils/officialLinks';
 import { getPostPath } from '../utils/routes';
 import {
   CalendarMilestone,
@@ -676,15 +677,20 @@ export const ExamCalendarView: React.FC = () => {
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           ) : (
-            <a
-              href={item.officialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white px-3 py-1.5 min-h-[40px] sm:min-h-[36px] text-xs font-semibold text-white dark:text-stone-950 transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Official Board Portal</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
+            (() => {
+              const safeBoardUrl = resolveOfficialUrl(item.officialUrl, '');
+              return safeBoardUrl ? (
+                <a
+                  href={safeBoardUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white px-3 py-1.5 min-h-[40px] sm:min-h-[36px] text-xs font-semibold text-white dark:text-stone-950 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Official Board Portal</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              ) : null;
+            })()
           )}
 
           <button
@@ -761,17 +767,21 @@ export const ExamCalendarView: React.FC = () => {
             <span>.ics</span>
           </button>
 
-          {item.postId && item.officialUrl && (
-            <a
-              href={item.officialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 py-1 whitespace-nowrap shrink-0"
-            >
-              <span>Board Site</span>
-              <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-            </a>
-          )}
+          {item.postId &&
+            (() => {
+              const safeBoardUrl = resolveOfficialUrl(item.officialUrl, '');
+              return safeBoardUrl ? (
+                <a
+                  href={safeBoardUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 py-1 whitespace-nowrap shrink-0"
+                >
+                  <span>Board Site</span>
+                  <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                </a>
+              ) : null;
+            })()}
         </div>
       </article>
     );
@@ -1710,16 +1720,21 @@ export const ExamCalendarView: React.FC = () => {
                                           <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                                         </Link>
                                       ) : (
-                                        <a
-                                          href={item.officialUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          aria-label={`Open official board portal for ${item.shortTitle}`}
-                                          title="Open Official Board Portal"
-                                          className="inline-flex items-center justify-center w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-950 dark:hover:text-white transition-colors"
-                                        >
-                                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                                        </a>
+                                        (() => {
+                                          const safeBoardUrl = resolveOfficialUrl(item.officialUrl, '');
+                                          return safeBoardUrl ? (
+                                            <a
+                                              href={safeBoardUrl}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              aria-label={`Open official board portal for ${item.shortTitle}`}
+                                              title="Open Official Board Portal"
+                                              className="inline-flex items-center justify-center w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-950 dark:hover:text-white transition-colors"
+                                            >
+                                              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                                            </a>
+                                          ) : null;
+                                        })()
                                       )}
                                     </div>
                                   </div>

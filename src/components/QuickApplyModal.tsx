@@ -48,8 +48,13 @@ export const QuickApplyModal: React.FC<QuickApplyModalProps> = ({ post, onClose 
     setChecking(false);
   }, []);
 
+  const postRef = useRef(post);
+  postRef.current = post;
+  const activePostId = post?.id ?? null;
+
   useEffect(() => {
-    if (!post) {
+    const target = postRef.current;
+    if (!activePostId || !target) {
       requestIdRef.current += 1;
       setOutcome(null);
       setChecking(false);
@@ -57,21 +62,21 @@ export const QuickApplyModal: React.FC<QuickApplyModalProps> = ({ post, onClose 
       return;
     }
 
-    void runValidation(post);
+    void runValidation(target);
 
     return () => {
       requestIdRef.current += 1;
     };
-  }, [post, runValidation]);
+  }, [activePostId, runValidation]);
 
   useEffect(() => {
-    if (!post) return;
+    if (!activePostId) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [post, onClose]);
+  }, [activePostId, onClose]);
 
   useEffect(() => {
     return () => {

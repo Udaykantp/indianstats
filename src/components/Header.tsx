@@ -29,6 +29,7 @@ import { usePortal } from '../contexts/PortalContext';
 import { ActiveTab, LanguageCode, PostSection } from '../types/portal';
 import { PWAInstallButton } from './PWAControls';
 import { PortalSearchBar } from './PortalSearchBar';
+import { CompanyLogo } from './CompanyLogo';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -209,7 +210,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Persistent Top Bar: Native 52px App Bar on Mobile (<lg), Strict 3-Zone Header on Desktop (lg+) */}
       <header className="sticky top-0 z-40 pt-safe border-b border-stone-200/75 dark:border-stone-800/85 bg-white/95 dark:bg-[#11161D]/95 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-[52px] lg:h-16 flex items-center justify-between gap-2 sm:gap-6 lg:gap-8">
-          {/* Mobile Contextual Left Slot: Logo on Home, Native Back + Title on Sub-pages */}
+          {/* Mobile Contextual Left Slot: Company Logo Always Visible on Home & Sub-pages */}
           <div className="flex lg:hidden items-center gap-1.5 min-w-0 flex-1">
             {isHomeRoute ? (
               <Link
@@ -217,14 +218,7 @@ export const Header: React.FC<HeaderProps> = ({
                 aria-label={`${t.brandName} — Home`}
                 className="inline-flex items-center shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#135E5A]/40 active:scale-[0.98] transition-transform"
               >
-                <span className="relative inline-flex items-center justify-center w-[92px] h-[40px] overflow-hidden rounded-lg dark:bg-white/95 dark:px-1.5 dark:ring-1 dark:ring-white/20">
-                  <img
-                    src="/assets/aistudio/image_5280c925.png"
-                    alt={t.brandName}
-                    className="w-full h-full object-cover scale-[1.12] mix-blend-multiply dark:mix-blend-normal select-none"
-                    draggable={false}
-                  />
-                </span>
+                <CompanyLogo size="md" alt={t.brandName} />
               </Link>
             ) : (
               <>
@@ -232,11 +226,22 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   onClick={handleMobileBack}
                   aria-label="Go back"
-                  className="-ml-1.5 inline-flex items-center justify-center w-10 h-10 rounded-full text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 active:scale-95 transition-all cursor-pointer shrink-0"
+                  className="-ml-1.5 inline-flex items-center justify-center w-9 h-9 rounded-full text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 active:scale-95 transition-all cursor-pointer shrink-0"
                 >
-                  <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 </button>
-                <span className="font-display text-[15px] font-bold tracking-tight text-stone-950 dark:text-stone-50 truncate">
+                <Link
+                  to="/"
+                  aria-label={`${t.brandName} — Home`}
+                  className="inline-flex items-center shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#135E5A]/40 active:scale-[0.98] transition-transform"
+                >
+                  <CompanyLogo size="xs" alt={t.brandName} />
+                </Link>
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-px bg-stone-200 dark:bg-stone-700 shrink-0 mx-0.5"
+                />
+                <span className="font-display text-[13px] sm:text-sm font-bold tracking-tight text-stone-900 dark:text-stone-100 truncate">
                   {mobileScreenTitle}
                 </span>
               </>
@@ -249,14 +254,7 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label={`${t.brandName} — Home`}
             className="hidden lg:inline-flex items-center shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#135E5A]/40 transition-opacity hover:opacity-90"
           >
-            <span className="relative inline-flex items-center justify-center w-[116px] h-[54px] overflow-hidden rounded-lg dark:bg-white/95 dark:px-1.5 dark:ring-1 dark:ring-white/20">
-              <img
-                src="/assets/aistudio/image_5280c925.png"
-                alt={t.brandName}
-                className="w-full h-full object-cover scale-[1.12] mix-blend-multiply dark:mix-blend-normal select-none"
-                draggable={false}
-              />
-            </span>
+            <CompanyLogo size="lg" alt={t.brandName} />
           </Link>
 
           {/* Desktop Zone 2: 5 concise single-line text links */}
@@ -424,14 +422,17 @@ export const Header: React.FC<HeaderProps> = ({
                 className="w-10 h-1.5 rounded-full bg-stone-300 dark:bg-stone-700 mx-auto mb-2.5"
               />
               <div className="flex items-center justify-between gap-3">
-                <span className="font-display text-sm font-bold text-stone-950 dark:text-stone-50">
-                  Explore &amp; Settings
-                </span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <CompanyLogo size="xs" alt={t.brandName} />
+                  <span className="font-display text-sm font-bold text-stone-950 dark:text-stone-50 truncate">
+                    Menu &amp; Settings
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setMobileSheetOpen(false)}
                   aria-label="Close menu"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 cursor-pointer"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>

@@ -9,6 +9,7 @@ import { DailyQuiz } from './components/DailyQuiz';
 import { OfflineIndicator } from './components/PWAControls';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileSectionNav } from './components/MobileSectionNav';
+import { CompanyLogo } from './components/CompanyLogo';
 
 const PostDetailPage = lazy(() =>
   import('./components/PostDetailPage').then((m) => ({ default: m.PostDetailPage }))
@@ -117,7 +118,7 @@ const PortalShell: React.FC = () => {
       />
 
       {/* Responsive Main Content Area with Real Client-Side Routing */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 md:px-6 lg:px-8 pt-4 pb-24 sm:pt-6 sm:pb-24 lg:py-10 min-w-0">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 md:px-6 lg:px-8 pt-4 pb-10 sm:pt-6 sm:pb-12 lg:py-10 min-w-0">
         <MobileSectionNav />
         <div key={location.pathname} className="animate-view-in min-w-0">
           <Suspense
@@ -182,26 +183,16 @@ const PortalShell: React.FC = () => {
         </div>
       </main>
 
-      {/* Compact Mobile/Tablet App Disclaimer (Replaces bulky web footer below lg) */}
-      <p className="lg:hidden no-print px-4 pt-1 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] text-center text-[11px] text-stone-400 dark:text-stone-500 leading-relaxed">
-        {t.brandName} · Verify dates &amp; fees on the official government notice before applying.
-      </p>
-
-      {/* Clean Minimal Institutional Footer (Desktop lg+) */}
-      <footer className="hidden lg:block no-print border-t border-stone-200/70 dark:border-stone-800/80 bg-white/70 dark:bg-[#11161D]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-stone-500 dark:text-stone-400">
-          <div className="min-w-0 flex items-center gap-3.5">
+      {/* Responsive Institutional Footer with Company Logo (Mobile, Tablet & Desktop) */}
+      <footer className="no-print border-t border-stone-200/75 dark:border-stone-800/85 bg-white/80 dark:bg-[#11161D] pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 text-xs text-stone-500 dark:text-stone-400">
+          <div className="min-w-0 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             <Link
               to="/"
-              aria-label={t.brandName}
-              className="inline-flex items-center justify-center w-[84px] h-[40px] sm:w-[94px] sm:h-[44px] overflow-hidden rounded-lg shrink-0 dark:bg-white/95 dark:px-1 dark:ring-1 dark:ring-white/20"
+              aria-label={`${t.brandName} — Home`}
+              className="inline-flex items-center shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#135E5A]/40 transition-opacity hover:opacity-90"
             >
-              <img
-                src="/assets/aistudio/image_5280c925.png"
-                alt={t.brandName}
-                className="w-full h-full object-cover scale-[1.12] mix-blend-multiply dark:mix-blend-normal select-none"
-                draggable={false}
-              />
+              <CompanyLogo size="responsive" alt={t.brandName} />
             </Link>
             <div className="min-w-0">
               <p className="font-display text-sm font-bold tracking-tight text-stone-900 dark:text-stone-100">
@@ -213,56 +204,59 @@ const PortalShell: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-medium">
+          <nav
+            aria-label="Footer Navigation"
+            className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-2 font-medium"
+          >
             <Link
               to="/jobs"
-              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap"
             >
               {t.sectionLatestJob}
             </Link>
             <Link
               to="/private-jobs"
-              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap"
             >
               {t.navPrivateJobs}
             </Link>
             <Link
               to="/results"
-              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap"
             >
               {t.sectionResult}
             </Link>
             <Link
               to="/admit-cards"
-              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap"
             >
               {t.sectionAdmitCard}
             </Link>
             <Link
               to="/answer-keys"
-              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap"
             >
               {t.sectionAnswerKey}
             </Link>
             <Link
               to="/exam-calendar"
-              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap"
             >
               {t.navCalendar}
             </Link>
             <Link
               to="/daily-quiz"
-              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap"
             >
               Daily Quiz
             </Link>
             <Link
               to="/alerts"
-              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+              className="py-1 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap"
             >
               {t.navAlerts}
             </Link>
-          </div>
+          </nav>
         </div>
       </footer>
 

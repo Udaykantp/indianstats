@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { usePortal } from '../contexts/PortalContext';
 import { SarkariPost, ScheduledExamReminder, sanitizeId } from '../types/portal';
-import { getPostPath } from '../utils/routes';
+import { getPostPath, getPrivateJobPath, isPrivateJobId } from '../utils/routes';
 import {
   CalendarMilestone,
   formatMonthHeading,
@@ -457,6 +457,13 @@ export const CalendarPushSchedulerSection: React.FC<CalendarPushSchedulerSection
                       <Link
                         to={getPostPath(rem.postId, true)}
                         className="hover:text-[#8B1E24] dark:hover:text-[#F87171] transition-colors"
+                      >
+                        {rem.examTitle}
+                      </Link>
+                    ) : isPrivateJobId(rem.postId) ? (
+                      <Link
+                        to={getPrivateJobPath(rem.postId)}
+                        className="hover:text-[#135E5A] dark:hover:text-teal-400 transition-colors"
                       >
                         {rem.examTitle}
                       </Link>

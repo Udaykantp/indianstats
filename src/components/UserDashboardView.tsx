@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { usePortal } from '../contexts/PortalContext';
 import { ApplicationStage, SarkariPost, SavedJob } from '../types/portal';
+import { resolveOfficialUrl } from '../utils/officialLinks';
 import { getPrivateJobPath, isPrivateJobId } from '../utils/routes';
 import {
   DEFAULT_EXAM_TIME,
@@ -417,15 +418,23 @@ export const UserDashboardView: React.FC<UserDashboardViewProps> = ({
                             <span>{t.sectionAdmitCard}</span>
                           </button>
                         )}
-                        <a
-                          href={livePost.applyUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#8B1E24] hover:bg-[#73171D] px-3 py-2 sm:py-1.5 text-xs font-semibold text-white whitespace-nowrap shrink-0"
-                        >
-                          <span>{t.directApply}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                        </a>
+                        {(() => {
+                          const safeApplyUrl = resolveOfficialUrl(
+                            livePost.applyUrl,
+                            livePost.officialWebsite
+                          );
+                          return safeApplyUrl ? (
+                            <a
+                              href={safeApplyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#8B1E24] hover:bg-[#73171D] px-3 py-2 sm:py-1.5 text-xs font-semibold text-white whitespace-nowrap shrink-0"
+                            >
+                              <span>{t.directApply}</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                            </a>
+                          ) : null;
+                        })()}
                       </>
                     )}
                     <button

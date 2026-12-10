@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Building2 } from 'lucide-react';
 import { PrivateJob, PrivateJobsPayload } from '../types/privateJobs';
+import { resolveOfficialUrl } from '../utils/officialLinks';
 import { getPrivateJobPath } from '../utils/routes';
 
 function getCompanyInitials(company: string): string {
@@ -129,63 +130,68 @@ export const PrivateJobsPreviewStrip: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-stone-200/75 dark:bg-stone-800/80">
-          {jobs.map((job) => (
-            <article
-              key={job.id}
-              className="group bg-white dark:bg-[#11161D] hover:bg-teal-50/35 dark:hover:bg-teal-950/15 p-5 flex flex-col justify-between gap-4 transition-colors duration-150 min-w-0"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-mono-tabular font-bold shrink-0"
-                  >
-                    {getCompanyInitials(job.company)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#0F5E59] dark:text-teal-300 truncate">
-                      {job.company}
-                    </p>
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
-                      {job.city} · {job.workMode}
-                    </p>
+          {jobs.map((job) => {
+            const safeApplyUrl = resolveOfficialUrl(job.applyUrl, '');
+            return (
+              <article
+                key={job.id}
+                className="group bg-white dark:bg-[#11161D] hover:bg-teal-50/35 dark:hover:bg-teal-950/15 p-5 flex flex-col justify-between gap-4 transition-colors duration-150 min-w-0"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-mono-tabular font-bold shrink-0"
+                    >
+                      {getCompanyInitials(job.company)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0F5E59] dark:text-teal-300 truncate">
+                        {job.company}
+                      </p>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                        {job.city} · {job.workMode}
+                      </p>
+                    </div>
                   </div>
+
+                  <h3 className="mt-3 font-display text-sm sm:text-[15px] font-bold text-stone-950 dark:text-stone-50 leading-snug line-clamp-2">
+                    <Link
+                      to={getPrivateJobPath(job.id)}
+                      state={{ job }}
+                      className="group-hover:text-[#0F5E59] dark:group-hover:text-teal-300 transition-colors"
+                    >
+                      {job.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400 truncate">
+                    {job.department} · {job.experienceLevel}
+                  </p>
                 </div>
 
-                <h3 className="mt-3 font-display text-sm sm:text-[15px] font-bold text-stone-950 dark:text-stone-50 leading-snug line-clamp-2">
+                <div className="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between gap-2 text-xs">
                   <Link
                     to={getPrivateJobPath(job.id)}
                     state={{ job }}
-                    className="group-hover:text-[#0F5E59] dark:group-hover:text-teal-300 transition-colors"
+                    className="inline-flex items-center min-h-[38px] sm:min-h-0 font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white transition-colors whitespace-nowrap"
                   >
-                    {job.title}
+                    View Details
                   </Link>
-                </h3>
-                <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400 truncate">
-                  {job.department} · {job.experienceLevel}
-                </p>
-              </div>
-
-              <div className="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between gap-2 text-xs">
-                <Link
-                  to={getPrivateJobPath(job.id)}
-                  state={{ job }}
-                  className="inline-flex items-center min-h-[38px] sm:min-h-0 font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white transition-colors whitespace-nowrap"
-                >
-                  View Details
-                </Link>
-                <a
-                  href={job.applyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1 rounded-lg sm:rounded-md border border-teal-200/90 dark:border-teal-800/70 bg-teal-50/60 dark:bg-teal-950/35 hover:bg-[#115E59] hover:border-[#115E59] hover:text-white dark:hover:bg-teal-600 px-3 sm:px-2.5 min-h-[38px] sm:min-h-0 py-1 text-[11px] font-semibold text-[#0F5E59] dark:text-teal-200 transform-gpu transition-all duration-150 hover:scale-[1.03] active:scale-[0.98] whitespace-nowrap shrink-0"
-                >
-                  <span>Apply</span>
-                  <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-                </a>
-              </div>
-            </article>
-          ))}
+                  {safeApplyUrl && (
+                    <a
+                      href={safeApplyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1 rounded-lg sm:rounded-md border border-teal-200/90 dark:border-teal-800/70 bg-teal-50/60 dark:bg-teal-950/35 hover:bg-[#115E59] hover:border-[#115E59] hover:text-white dark:hover:bg-teal-600 px-3 sm:px-2.5 min-h-[38px] sm:min-h-0 py-1 text-[11px] font-semibold text-[#0F5E59] dark:text-teal-200 transform-gpu transition-all duration-150 hover:scale-[1.03] active:scale-[0.98] whitespace-nowrap shrink-0"
+                    >
+                      <span>Apply</span>
+                      <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>
