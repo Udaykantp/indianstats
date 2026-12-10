@@ -1,0 +1,603 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Hardened Global Primitive Helpers
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'udaykantp9199@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUid(uid) {
+      return uid is string && uid.size() >= 1 && uid.size() <= 128 && uid.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidHttpsOrEmpty(val, maxLen) {
+      return val is string && val.size() <= maxLen && (val == '' || val.matches('^https://.*$'));
+    }
+
+    function isValidSection(val) {
+      return val in ['latest_job', 'result', 'admit_card', 'answer_key', 'syllabus', 'admission'];
+    }
+
+    function isValidCategory(val) {
+      return val in ['UPSC', 'SSC', 'Banking', 'Railway', 'Defence', 'Teaching', 'State PSC', 'Police', 'Medical', 'Engineering'];
+    }
+
+    function isValidQualification(val) {
+      return val in ['10th Pass', '12th Pass', 'Graduate', 'Post Graduate', 'Diploma / ITI', 'B.Tech / BE', 'B.Ed / TET'];
+    }
+
+    function isValidPostStatus(val) {
+      return val in ['active', 'closing_soon', 'released', 'archived'];
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidPost(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'titleHi', 'titleMr', 'organization', 'section',
+          'category', 'state', 'qualification', 'vacancies', 'ageLimit',
+          'applicationFee', 'salaryRange', 'startDate', 'lastDate', 'examDate',
+          'admitCardDate', 'applyUrl', 'admitCardUrl', 'notificationUrl',
+          'officialWebsite', 'summary', 'summaryHi', 'isNew', 'isFeatured',
+          'isPublic', 'status', 'viewCount', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'titleHi', 'titleMr', 'organization', 'section',
+          'category', 'state', 'qualification', 'vacancies', 'ageLimit',
+          'applicationFee', 'salaryRange', 'payScale', 'payLevel', 'inHandEstimate',
+          'startDate', 'lastDate', 'examDate', 'admitCardDate', 'applyUrl',
+          'admitCardUrl', 'notificationUrl', 'officialWebsite', 'summary',
+          'summaryHi', 'isNew', 'isFeatured', 'isPublic', 'status', 'viewCount',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidString(data.title, 4, 180)
+        && isValidString(data.titleHi, 0, 180)
+        && isValidString(data.titleMr, 0, 180)
+        && isValidString(data.organization, 2, 120)
+        && isValidSection(data.section)
+        && isValidCategory(data.category)
+        && isValidString(data.state, 2, 60)
+        && isValidQualification(data.qualification)
+        && data.vacancies is int && data.vacancies >= 0 && data.vacancies <= 10000000
+        && isValidString(data.ageLimit, 0, 80)
+        && isValidString(data.applicationFee, 0, 160)
+        && isValidString(data.salaryRange, 0, 100)
+        && (!('payScale' in data) || isValidString(data.payScale, 0, 100))
+        && (!('payLevel' in data) || isValidString(data.payLevel, 0, 80))
+        && (!('inHandEstimate' in data) || isValidString(data.inHandEstimate, 0, 80))
+        && isValidString(data.startDate, 0, 32)
+        && isValidString(data.lastDate, 0, 32)
+        && isValidString(data.examDate, 0, 60)
+        && isValidString(data.admitCardDate, 0, 60)
+        && isValidString(data.applyUrl, 8, 300) && data.applyUrl.matches('^https://.*$')
+        && isValidHttpsOrEmpty(data.admitCardUrl, 300)
+        && isValidHttpsOrEmpty(data.notificationUrl, 300)
+        && isValidHttpsOrEmpty(data.officialWebsite, 200)
+        && isValidString(data.summary, 0, 600)
+        && isValidString(data.summaryHi, 0, 600)
+        && data.isNew is bool
+        && data.isFeatured is bool
+        && data.isPublic is bool
+        && isValidPostStatus(data.status)
+        && data.viewCount is int && data.viewCount >= 0 && data.viewCount <= 100000000
+        && isValidUid(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'id', 'postId', 'title', 'titleHi', 'message', 'messageHi',
+          'type', 'priority', 'isPublic', 'createdBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'postId', 'title', 'titleHi', 'message', 'messageHi',
+          'type', 'priority', 'isPublic', 'createdBy', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.postId)
+        && isValidString(data.title, 4, 160)
+        && isValidString(data.titleHi, 0, 160)
+        && isValidString(data.message, 4, 320)
+        && isValidString(data.messageHi, 0, 320)
+        && data.type in ['job', 'result', 'admit_card', 'deadline', 'answer_key']
+        && data.priority in ['high', 'normal']
+        && data.isPublic == true
+        && isValidUid(data.createdBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'preferredLanguage', 'preferredTheme',
+          'targetCategories', 'preferredState', 'alertsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'preferredLanguage', 'preferredTheme',
+          'targetCategories', 'preferredState', 'alertsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidString(data.displayName, 1, 100)
+        && isValidString(data.email, 3, 160)
+        && data.preferredLanguage in ['en', 'hi', 'mr']
+        && data.preferredTheme in ['light', 'dark', 'system']
+        && data.targetCategories is list
+        && data.targetCategories.size() <= 10
+        && (data.targetCategories.size() == 0 || (data.targetCategories[0] is string && data.targetCategories[0].size() <= 40))
+        && isValidString(data.preferredState, 2, 60)
+        && data.alertsEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedJob(data, userId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'postId', 'postTitle', 'organization', 'section',
+          'category', 'lastDate', 'stage', 'preparationProgress', 'notes',
+          'reminderDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'postId', 'postTitle', 'organization', 'section',
+          'category', 'lastDate', 'stage', 'preparationProgress', 'notes',
+          'reminderDate', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.postId)
+        && isValidString(data.postTitle, 2, 180)
+        && isValidString(data.organization, 2, 120)
+        && isValidSection(data.section)
+        && isValidString(data.category, 2, 40)
+        && isValidString(data.lastDate, 0, 32)
+        && data.stage in ['saved', 'applied', 'admit_card_downloaded', 'exam_given', 'selected', 'closed']
+        && data.preparationProgress is int && data.preparationProgress >= 0 && data.preparationProgress <= 100
+        && isValidString(data.notes, 0, 500)
+        && isValidString(data.reminderDate, 0, 32)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyLog(data, userId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'date', 'category', 'studyMinutes',
+          'mockScore', 'activityType', 'note', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'date', 'category', 'studyMinutes',
+          'mockScore', 'activityType', 'note', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidString(data.date, 10, 16) && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isValidString(data.category, 2, 40)
+        && data.studyMinutes is int && data.studyMinutes >= 0 && data.studyMinutes <= 1440
+        && data.mockScore is int && data.mockScore >= 0 && data.mockScore <= 100
+        && data.activityType in ['study', 'mock_test', 'application', 'admit_card', 'result_check']
+        && isValidString(data.note, 0, 200)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPushSubscription(data, userId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'fcmToken', 'deliveryMode', 'enabled',
+          'categories', 'sections', 'deviceLabel', 'permission',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'fcmToken', 'deliveryMode', 'enabled',
+          'categories', 'sections', 'deviceLabel', 'permission',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidString(data.fcmToken, 0, 512)
+        && data.deliveryMode in ['fcm_web_push', 'realtime_browser_push']
+        && data.enabled is bool
+        && data.categories is list
+        && data.categories.size() <= 10
+        && (data.categories.size() == 0 || (data.categories[0] is string && data.categories[0].size() <= 40))
+        && data.sections is list
+        && data.sections.size() <= 6
+        && (data.sections.size() == 0 || (data.sections[0] is string && data.sections[0].size() <= 32))
+        && isValidString(data.deviceLabel, 1, 80)
+        && data.permission in ['granted', 'default', 'denied', 'unsupported']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScheduledReminder(data, userId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'postId', 'examTitle', 'organization',
+          'examDateIso', 'examTime', 'leadHours', 'scheduledForMs',
+          'status', 'channel', 'sentAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'postId', 'examTitle', 'organization',
+          'examDateIso', 'examTime', 'leadHours', 'scheduledForMs',
+          'status', 'channel', 'sentAtMs', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.postId)
+        && isValidString(data.examTitle, 2, 180)
+        && isValidString(data.organization, 2, 120)
+        && isValidString(data.examDateIso, 10, 16)
+        && data.examDateIso.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isValidString(data.examTime, 5, 8)
+        && data.examTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && data.leadHours is int && data.leadHours >= 1 && data.leadHours <= 168
+        && data.scheduledForMs is int && data.scheduledForMs >= 1700000000000 && data.scheduledForMs <= 4102444800000
+        && data.status in ['scheduled', 'sent', 'paused', 'cancelled']
+        && data.channel in ['fcm_web_push', 'realtime_browser_push']
+        && data.sentAtMs is int && data.sentAtMs >= 0 && data.sentAtMs <= 4102444800000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminReport(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'reportType', 'totalPosts', 'totalVacancies',
+          'activeJobsCount', 'resultsCount', 'admitCardsCount',
+          'generatedBy', 'generatedByEmail', 'notes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'reportType', 'totalPosts', 'totalVacancies',
+          'activeJobsCount', 'resultsCount', 'admitCardsCount',
+          'generatedBy', 'generatedByEmail', 'notes', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidString(data.title, 3, 160)
+        && data.reportType in ['vacancy_summary', 'deadline_audit', 'category_breakdown', 'full_portal_snapshot']
+        && data.totalPosts is int && data.totalPosts >= 0
+        && data.totalVacancies is int && data.totalVacancies >= 0
+        && data.activeJobsCount is int && data.activeJobsCount >= 0
+        && data.resultsCount is int && data.resultsCount >= 0
+        && data.admitCardsCount is int && data.admitCardsCount >= 0
+        && data.generatedBy == request.auth.uid
+        && isValidString(data.generatedByEmail, 3, 160)
+        && isValidString(data.notes, 0, 500)
+        && data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules (Ordered: Auth -> Static Validation -> Relational Checks)
+    // =========================================================================
+
+    // 1. Public Sarkari Posts
+    match /posts/{postId} {
+      allow get: if isValidId(postId) && existing().isPublic == true;
+      allow list: if existing().isPublic == true;
+
+      allow create: if isVerified()
+        && isValidId(postId)
+        && isValidPost(incoming())
+        && incoming().id == postId
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerified()
+        && isValidId(postId)
+        && isValidPost(incoming())
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Admin updates mutable listing details
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'titleHi', 'titleMr', 'organization', 'section', 'category',
+            'state', 'qualification', 'vacancies', 'ageLimit', 'applicationFee',
+            'salaryRange', 'payScale', 'payLevel', 'inHandEstimate', 'startDate',
+            'lastDate', 'examDate', 'admitCardDate', 'applyUrl', 'admitCardUrl',
+            'notificationUrl', 'officialWebsite', 'summary', 'summaryHi', 'isNew',
+            'isFeatured', 'isPublic', 'status', 'updatedAt'
+          ]))
+          ||
+          // Action: Verified user increments viewCount by +1 only
+          (existing().status != 'archived'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['viewCount', 'updatedAt'])
+            && incoming().viewCount == existing().viewCount + 1)
+        );
+
+      allow delete: if isVerified() && isValidId(postId) && isAdmin();
+    }
+
+    // 2. Real-Time Broadcast Notifications
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && existing().isPublic == true;
+      allow list: if existing().isPublic == true;
+
+      allow create: if isVerified()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().id == notificationId
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdmin()
+        && exists(/databases/$(database)/documents/posts/$(incoming().postId));
+
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(notificationId) && isAdmin();
+    }
+
+    // 3. Private User Profiles (Strict PII Isolation — No List)
+    match /users/{userId} {
+      allow get: if isVerified() && isValidUid(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidUid(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidUid(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'preferredLanguage', 'preferredTheme',
+          'targetCategories', 'preferredState', 'alertsEnabled', 'updatedAt'
+        ]);
+
+      allow delete: if isVerified() && isValidUid(userId) && isAdmin();
+
+      // 4. User Saved Jobs & Application Pipeline (Master Gate on /users/{userId})
+      match /savedJobs/{savedJobId} {
+        allow get: if isVerified()
+          && isValidUid(userId)
+          && isValidId(savedJobId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow list: if isVerified()
+          && request.auth.uid == userId
+          && existing().userId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidUid(userId)
+          && isValidId(savedJobId)
+          && isValidSavedJob(incoming(), userId)
+          && incoming().id == savedJobId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerified()
+          && isValidUid(userId)
+          && isValidId(savedJobId)
+          && isValidSavedJob(incoming(), userId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().postId == existing().postId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            // Action: Admin state override
+            (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+              'stage', 'preparationProgress', 'notes', 'reminderDate', 'updatedAt'
+            ]))
+            ||
+            // Action: Owner updates application stage/progress (locked after terminal 'selected')
+            (isOwner(userId)
+              && existing().stage != 'selected'
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'stage', 'preparationProgress', 'notes', 'reminderDate', 'updatedAt'
+              ]))
+          );
+
+        allow delete: if isVerified()
+          && isValidUid(userId)
+          && isValidId(savedJobId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // 5. User Study & Mock Analytics Logs (Master Gate on /users/{userId})
+      match /studyLogs/{logId} {
+        allow get: if isVerified()
+          && isValidUid(userId)
+          && isValidId(logId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow list: if isVerified()
+          && request.auth.uid == userId
+          && existing().userId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidUid(userId)
+          && isValidId(logId)
+          && isValidStudyLog(incoming(), userId)
+          && incoming().id == logId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+
+        allow delete: if isVerified()
+          && isValidUid(userId)
+          && isValidId(logId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // 6. User Push Notification Subscriptions (Master Gate on /users/{userId}, Strict Owner/Admin PII & Token Isolation)
+      match /pushSubscriptions/{subscriptionId} {
+        allow get: if isVerified()
+          && isValidUid(userId)
+          && isValidId(subscriptionId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow list: if isVerified()
+          && request.auth.uid == userId
+          && existing().userId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidUid(userId)
+          && isValidId(subscriptionId)
+          && isValidPushSubscription(incoming(), userId)
+          && incoming().id == subscriptionId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerified()
+          && isValidUid(userId)
+          && isValidId(subscriptionId)
+          && isValidPushSubscription(incoming(), userId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            // Action: Owner or Admin refreshes FCM token, delivery mode, or topic preferences
+            (isOwner(userId) || isAdmin())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fcmToken', 'deliveryMode', 'enabled', 'categories',
+              'sections', 'deviceLabel', 'permission', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerified()
+          && isValidUid(userId)
+          && isValidId(subscriptionId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // 7. User 24-Hour Exam Push Reminders (Master Gate on /users/{userId})
+      match /scheduledReminders/{reminderId} {
+        allow get: if isVerified()
+          && isValidUid(userId)
+          && isValidId(reminderId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow list: if isVerified()
+          && request.auth.uid == userId
+          && existing().userId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidUid(userId)
+          && isValidId(reminderId)
+          && isValidScheduledReminder(incoming(), userId)
+          && incoming().id == reminderId
+          && incoming().status == 'scheduled'
+          && incoming().sentAtMs == 0
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerified()
+          && isValidUid(userId)
+          && isValidId(reminderId)
+          && isValidScheduledReminder(incoming(), userId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().postId == existing().postId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            // Action: Admin state override
+            (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+              'examTitle', 'organization', 'examDateIso', 'examTime', 'leadHours',
+              'scheduledForMs', 'status', 'channel', 'sentAtMs', 'updatedAt'
+            ]))
+            ||
+            // Action: Owner reschedules, marks delivered, pauses, or cancels active reminder (locked after terminal 'cancelled')
+            (isOwner(userId)
+              && existing().status != 'cancelled'
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'examTitle', 'organization', 'examDateIso', 'examTime', 'leadHours',
+                'scheduledForMs', 'status', 'channel', 'sentAtMs', 'updatedAt'
+              ]))
+          );
+
+        allow delete: if isVerified()
+          && isValidUid(userId)
+          && isValidId(reminderId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+
+    // 8. Admin Reports
+    match /adminReports/{reportId} {
+      allow get: if isVerified() && isValidId(reportId) && isAdmin();
+      allow list: if isVerified() && existing().generatedBy == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(reportId)
+        && isValidAdminReport(incoming())
+        && incoming().id == reportId
+        && incoming().createdAt == request.time
+        && isAdmin();
+
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(reportId) && isAdmin();
+    }
+
+    // 9. Trusted Admin Registry (Client writes strictly forbidden)
+    match /admins/{adminUid} {
+      allow get: if isOwner(adminUid) && isValidUid(adminUid);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

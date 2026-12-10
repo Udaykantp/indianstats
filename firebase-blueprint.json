@@ -1,0 +1,762 @@
+{
+  "entities": {
+    "Post": {
+      "title": "SarkariPost",
+      "description": "Public government job, exam result, admit card, answer key, syllabus, or admission listing.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 180
+        },
+        "titleHi": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "titleMr": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "latest_job",
+            "result",
+            "admit_card",
+            "answer_key",
+            "syllabus",
+            "admission"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "UPSC",
+            "SSC",
+            "Banking",
+            "Railway",
+            "Defence",
+            "Teaching",
+            "State PSC",
+            "Police",
+            "Medical",
+            "Engineering"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "qualification": {
+          "type": "string",
+          "enum": [
+            "10th Pass",
+            "12th Pass",
+            "Graduate",
+            "Post Graduate",
+            "Diploma / ITI",
+            "B.Tech / BE",
+            "B.Ed / TET"
+          ]
+        },
+        "vacancies": {
+          "type": "number"
+        },
+        "ageLimit": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "applicationFee": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "salaryRange": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "payScale": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "payLevel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "inHandEstimate": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "lastDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "examDate": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "admitCardDate": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "applyUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^https://.*$"
+        },
+        "admitCardUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "notificationUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "officialWebsite": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "summaryHi": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "isNew": {
+          "type": "boolean"
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "closing_soon", "released", "archived"]
+        },
+        "viewCount": {
+          "type": "number"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "titleHi",
+        "titleMr",
+        "organization",
+        "section",
+        "category",
+        "state",
+        "qualification",
+        "vacancies",
+        "ageLimit",
+        "applicationFee",
+        "salaryRange",
+        "startDate",
+        "lastDate",
+        "examDate",
+        "admitCardDate",
+        "applyUrl",
+        "admitCardUrl",
+        "notificationUrl",
+        "officialWebsite",
+        "summary",
+        "summaryHi",
+        "isNew",
+        "isFeatured",
+        "isPublic",
+        "status",
+        "viewCount",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "LiveNotification",
+      "description": "Real-time broadcast notification for newly released results, jobs, admit cards, and closing deadlines.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "postId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "titleHi": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 320
+        },
+        "messageHi": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "type": {
+          "type": "string",
+          "enum": ["job", "result", "admit_card", "deadline", "answer_key"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "normal"]
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "postId",
+        "title",
+        "titleHi",
+        "message",
+        "messageHi",
+        "type",
+        "priority",
+        "isPublic",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and cloud-synced preferences (language, theme, target exam categories).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "hi", "mr"]
+        },
+        "preferredTheme": {
+          "type": "string",
+          "enum": ["light", "dark", "system"]
+        },
+        "targetCategories": {
+          "type": "array",
+          "description": "Up to 10 exam categories tracked by the user"
+        },
+        "preferredState": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "alertsEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "preferredLanguage",
+        "preferredTheme",
+        "targetCategories",
+        "preferredState",
+        "alertsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedJob": {
+      "title": "SavedJob",
+      "description": "User's bookmarked government exam or job posting with personal application status and preparation progress.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "postId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "postTitle": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "latest_job",
+            "result",
+            "admit_card",
+            "answer_key",
+            "syllabus",
+            "admission"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lastDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "saved",
+            "applied",
+            "admit_card_downloaded",
+            "exam_given",
+            "selected",
+            "closed"
+          ]
+        },
+        "preparationProgress": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "reminderDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "postId",
+        "postTitle",
+        "organization",
+        "section",
+        "category",
+        "lastDate",
+        "stage",
+        "preparationProgress",
+        "notes",
+        "reminderDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyLog": {
+      "title": "StudyLog",
+      "description": "User preparation log entry for analytics dashboard tracking study minutes, mock test scores, and milestones.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "studyMinutes": {
+          "type": "number"
+        },
+        "mockScore": {
+          "type": "number"
+        },
+        "activityType": {
+          "type": "string",
+          "enum": ["study", "mock_test", "application", "admit_card", "result_check"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "category",
+        "studyMinutes",
+        "mockScore",
+        "activityType",
+        "note",
+        "createdAt"
+      ]
+    },
+    "AdminReport": {
+      "title": "AdminReport",
+      "description": "Admin-generated portal analytics snapshot report stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "reportType": {
+          "type": "string",
+          "enum": [
+            "vacancy_summary",
+            "deadline_audit",
+            "category_breakdown",
+            "full_portal_snapshot"
+          ]
+        },
+        "totalPosts": {
+          "type": "number"
+        },
+        "totalVacancies": {
+          "type": "number"
+        },
+        "activeJobsCount": {
+          "type": "number"
+        },
+        "resultsCount": {
+          "type": "number"
+        },
+        "admitCardsCount": {
+          "type": "number"
+        },
+        "generatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "generatedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "reportType",
+        "totalPosts",
+        "totalVacancies",
+        "activeJobsCount",
+        "resultsCount",
+        "admitCardsCount",
+        "generatedBy",
+        "generatedByEmail",
+        "notes",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin role assignment document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "PushSubscription": {
+      "title": "PushSubscription",
+      "description": "Per-device Firebase Cloud Messaging push notification registration and subscribed job alert topics.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "fcmToken": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "deliveryMode": {
+          "type": "string",
+          "enum": ["fcm_web_push", "realtime_browser_push"]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "categories": {
+          "type": "array",
+          "description": "Up to 10 subscribed exam categories"
+        },
+        "sections": {
+          "type": "array",
+          "description": "Up to 6 subscribed notice sections"
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "permission": {
+          "type": "string",
+          "enum": ["granted", "default", "denied", "unsupported"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "fcmToken",
+        "deliveryMode",
+        "enabled",
+        "categories",
+        "sections",
+        "deviceLabel",
+        "permission",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduledReminder": {
+      "title": "ScheduledExamReminder",
+      "description": "User-configured 24-hour pre-exam push notification reminder linked to a saved exam date.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "examDateIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "examTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 8,
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "leadHours": {
+          "type": "number"
+        },
+        "scheduledForMs": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "sent", "paused", "cancelled"]
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["fcm_web_push", "realtime_browser_push"]
+        },
+        "sentAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "postId",
+        "examTitle",
+        "organization",
+        "examDateIso",
+        "examTime",
+        "leadHours",
+        "scheduledForMs",
+        "status",
+        "channel",
+        "sentAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Publicly readable real-time Sarkari jobs, results, admit cards, answer keys, syllabus, and admissions managed by admins."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Real-time public notification alerts broadcast by admins referencing existing posts."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile containing PII (email) and personal portal preferences, isolated strictly to the owner or admin."
+    },
+    "/users/{userId}/savedJobs/{savedJobId}": {
+      "schema": { "$ref": "#/entities/SavedJob" },
+      "description": "User's saved jobs and application pipeline tracker gated by parent user document existence."
+    },
+    "/users/{userId}/studyLogs/{logId}": {
+      "schema": { "$ref": "#/entities/StudyLog" },
+      "description": "User's exam preparation study and mock score logs for personal analytics dashboard."
+    },
+    "/users/{userId}/pushSubscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/PushSubscription" },
+      "description": "User's per-device Firebase Cloud Messaging push subscriptions and topic preferences, strictly isolated to owner or admin."
+    },
+    "/users/{userId}/scheduledReminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ScheduledReminder" },
+      "description": "User's scheduled 24-hour pre-exam push notification reminders gated by parent user document existence and strictly isolated to owner or admin."
+    },
+    "/adminReports/{reportId}": {
+      "schema": { "$ref": "#/entities/AdminReport" },
+      "description": "Admin-generated portal analytics reports and vacancy audit snapshots."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin access registry; client writes strictly denied."
+    }
+  }
+}

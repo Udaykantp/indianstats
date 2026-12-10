@@ -1,0 +1,6 @@
+{
+  "name": "Sarkari Result Live",
+  "description": "Real-time Indian government job alerts, exam results, admit cards, direct application links, personal exam progress analytics, and offline-ready multi-language portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
