@@ -1434,6 +1434,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         await updateDoc(doc(db, 'users', user.uid), payload);
         pushToast('Preferences synced', 'Cloud alert & category settings updated.', 'success');
       } catch (error) {
+        if (isTransientOfflineError(error)) {
+          pushToast('Offline mode', 'Reconnect to sync preference changes to cloud.', 'alert');
+          return;
+        }
         handleFirestoreError(error, OperationType.UPDATE, path);
       }
     },
@@ -1555,6 +1559,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           );
           return true;
         } catch (error) {
+          if (isTransientOfflineError(error)) {
+            pushToast('Offline mode', 'Reconnect to sync push alert subscription to cloud.', 'alert');
+            return false;
+          }
           handleFirestoreError(error, OperationType.WRITE, path);
         }
       } finally {
@@ -1597,6 +1605,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             'info'
           );
         } catch (error) {
+          if (isTransientOfflineError(error)) {
+            pushToast('Offline mode', 'Reconnect to remove push alert subscription from cloud.', 'alert');
+            return;
+          }
           handleFirestoreError(error, OperationType.DELETE, path);
         }
       } finally {
@@ -1649,6 +1661,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             updatedAt: serverTimestamp(),
           });
         } catch (error) {
+          if (isTransientOfflineError(error)) {
+            pushToast('Offline mode', 'Reconnect to sync alert category filters.', 'alert');
+            return;
+          }
           handleFirestoreError(error, OperationType.UPDATE, userPath);
         }
       }
@@ -1668,6 +1684,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             });
           }
         } catch (error) {
+          if (isTransientOfflineError(error)) {
+            pushToast('Offline mode', 'Reconnect to sync push subscription topics.', 'alert');
+            return;
+          }
           handleFirestoreError(error, OperationType.UPDATE, subPath);
         }
       }
@@ -2073,6 +2093,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         await deleteDoc(doc(db, 'users', user.uid, 'scheduledReminders', cleanId));
         pushToast('Scheduled reminder removed', undefined, 'info');
       } catch (error) {
+        if (isTransientOfflineError(error)) {
+          pushToast('Offline mode', 'Reconnect to remove this scheduled reminder.', 'alert');
+          return;
+        }
         handleFirestoreError(error, OperationType.DELETE, path);
       }
     },
@@ -2260,6 +2284,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         await deleteDoc(doc(db, 'users', user.uid, 'savedJobs', cleanId));
         pushToast('Removed from Dashboard', undefined, 'info');
       } catch (error) {
+        if (isTransientOfflineError(error)) {
+          pushToast('Offline mode', 'Reconnect to remove this saved job from cloud.', 'alert');
+          return;
+        }
         handleFirestoreError(error, OperationType.DELETE, path);
       }
     },
@@ -2322,6 +2350,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         });
         pushToast('Activity logged & synced', `${cleanMinutes} mins added to analytics.`, 'success');
       } catch (error) {
+        if (isTransientOfflineError(error)) {
+          pushToast('Offline mode', 'Reconnect to sync your study log to cloud.', 'alert');
+          return;
+        }
         handleFirestoreError(error, OperationType.CREATE, path);
       }
     },
@@ -2339,10 +2371,14 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       try {
         await deleteDoc(doc(db, 'users', user.uid, 'studyLogs', cleanId));
       } catch (error) {
+        if (isTransientOfflineError(error)) {
+          pushToast('Offline mode', 'Reconnect to delete this study log from cloud.', 'alert');
+          return;
+        }
         handleFirestoreError(error, OperationType.DELETE, path);
       }
     },
-    [user]
+    [user, pushToast]
   );
 
   const publishPost = useCallback(
@@ -2372,10 +2408,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         titleHi: clampMinMax(input.titleHi || input.title, 4, 180, 'Official Recruitment Notice'),
         titleMr: clampMinMax(input.titleMr || input.title, 4, 180, 'Official Recruitment Notice'),
         organization: clampMinMax(input.organization, 2, 120, 'Official Board'),
-        section: input.section,
-        category: input.category,
+        section: toValidSection(input.section),
+        category: toValidCategory(input.category),
         state: clampMinMax(input.state, 2, 60, 'All India'),
-        qualification: input.qualification,
+        qualification: toValidQualification(input.qualification),
         vacancies: safeVacancies,
         ageLimit: clampString(input.ageLimit, 80),
         applicationFee: clampString(input.applicationFee, 160),
@@ -2396,7 +2432,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         isNew: true,
         isFeatured: Boolean(input.isFeatured),
         isPublic: true,
-        status: input.status,
+        status: toValidPostStatus(input.status),
         viewCount: 0,
         createdBy: user.uid,
         createdAt: serverTimestamp(),
@@ -2445,6 +2481,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
         pushToast('Published live', 'Notice and real-time alert synced across all clients.', 'success');
       } catch (error) {
+        if (isTransientOfflineError(error)) {
+          pushToast('Offline mode', 'Reconnect to publish this notice live.', 'alert');
+          return;
+        }
         handleFirestoreError(error, OperationType.CREATE, postPath);
       }
     },
@@ -2621,6 +2661,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         await deleteDoc(doc(db, 'posts', cleanId));
         pushToast('Live post deleted', cleanId, 'info');
       } catch (error) {
+        if (isTransientOfflineError(error)) {
+          pushToast('Offline mode', 'Reconnect to delete this live post.', 'alert');
+          return;
+        }
         handleFirestoreError(error, OperationType.DELETE, path);
       }
     },
@@ -2846,6 +2890,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           });
           pushToast('Report saved to cloud', reportObj.title, 'success');
         } catch (error) {
+          if (isTransientOfflineError(error)) {
+            pushToast('Report generated locally', 'Reconnect to archive this report to cloud.', 'info');
+            return reportObj;
+          }
           handleFirestoreError(error, OperationType.CREATE, path);
         }
       } else {

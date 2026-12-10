@@ -202,6 +202,18 @@ export function formatTriggerDateTime(scheduledForMs: number): string {
   })}`;
 }
 
+export function getReminderTargetPath(postId: string, hasKnownPost = true): string {
+  const clean = (postId || '').trim();
+  if (!clean) return '/exam-calendar';
+  if (clean.startsWith('pj_')) {
+    return `/private-jobs/${encodeURIComponent(clean)}`;
+  }
+  if (clean.startsWith('cal_') || clean.startsWith('custom_') || !hasKnownPost) {
+    return '/exam-calendar';
+  }
+  return `/post/${encodeURIComponent(clean)}?tab=admit_card`;
+}
+
 export function buildExamReminderPushPayload(reminder: ScheduledExamReminder): {
   title: string;
   body: string;
@@ -219,7 +231,7 @@ export function buildExamReminderPushPayload(reminder: ScheduledExamReminder): {
   return {
     title: `${leadText}: ${reminder.examTitle}`,
     body: `${reminder.organization} exam on ${examDateText} at ${reminder.examTime}. Keep your Admit Card, valid Photo ID, and reporting checklist ready.`,
-    url: `/post/${encodeURIComponent(reminder.postId)}?tab=admit_card`,
+    url: getReminderTargetPath(reminder.postId),
     tag: `exam-reminder-${reminder.id}`,
   };
 }

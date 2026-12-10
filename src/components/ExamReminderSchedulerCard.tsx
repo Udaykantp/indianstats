@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { usePortal } from '../contexts/PortalContext';
 import { SarkariPost, ScheduledExamReminder } from '../types/portal';
-import { getPostPath } from '../utils/routes';
 import { formatReadableDate } from '../utils/examCalendar';
 import {
   DEFAULT_EXAM_TIME,
@@ -23,6 +22,7 @@ import {
   buildReminderDocId,
   formatScheduledTriggerSummary,
   formatTriggerDateTime,
+  getReminderTargetPath,
   resolveExamDateForSavedJob,
 } from '../utils/examReminderScheduler';
 
@@ -421,7 +421,7 @@ export const ExamReminderSchedulerCard: React.FC<ExamReminderSchedulerCardProps>
 
                   <p className="text-sm font-bold text-stone-950 dark:text-stone-50 line-clamp-2 sm:truncate">
                     <Link
-                      to={getPostPath(rem.postId, true)}
+                      to={getReminderTargetPath(rem.postId, postMap.has(rem.postId))}
                       className="hover:text-[#8B1E24] dark:hover:text-[#F87171] transition-colors"
                     >
                       {rem.examTitle}

@@ -233,7 +233,8 @@ export const NotificationPdfPreviewer: React.FC<NotificationPdfPreviewerProps> =
     setZoom(100);
     setPendingSelectionText('');
     setOpenPinId(null);
-  }, [post.id, resolvedInitialDoc, safeOverrideUrl, officialNotifUrl, officialSyllabusUrl]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [post.id, resolvedInitialDoc, safeOverrideUrl]);
 
   // Safety fallback so blocked external government iframes cannot leave spinner stuck forever
   useEffect(() => {
@@ -1954,14 +1955,18 @@ export const NotificationPdfModal: React.FC<NotificationPdfModalProps> = ({
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  useEffect(() => {
-    if (!post) return;
-    setModalDoc(initialDocument ?? (post.section === 'syllabus' ? 'syllabus' : 'notification'));
-    setIsFullscreen(false);
-  }, [post, initialDocument]);
+  const modalPostId = post?.id ?? '';
+  const modalPostSection = post?.section;
+  const isModalOpen = Boolean(post);
 
   useEffect(() => {
-    if (!post) return;
+    if (!modalPostId) return;
+    setModalDoc(initialDocument ?? (modalPostSection === 'syllabus' ? 'syllabus' : 'notification'));
+    setIsFullscreen(false);
+  }, [modalPostId, modalPostSection, initialDocument]);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1972,7 +1977,7 @@ export const NotificationPdfModal: React.FC<NotificationPdfModalProps> = ({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [post, onClose]);
+  }, [isModalOpen, onClose]);
 
   if (!post) return null;
 

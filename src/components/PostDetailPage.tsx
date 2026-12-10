@@ -157,23 +157,29 @@ export const PostDetailPage: React.FC = () => {
     }
   }, [user?.displayName]);
 
+  const currentPostId = post?.id ?? '';
+
   useEffect(() => {
-    if (!post) return;
+    if (!currentPostId) return;
+    setEditingLinks(false);
+    setPdfModal({ open: false, docType: 'notification' });
+    try {
+      const savedChecklist = localStorage.getItem(`sarkari_checklist_${currentPostId}`);
+      setCheckedDocs(savedChecklist ? (JSON.parse(savedChecklist) as Record<string, boolean>) : {});
+    } catch {
+      setCheckedDocs({});
+    }
+  }, [currentPostId]);
+
+  useEffect(() => {
+    if (!post || editingLinks) return;
     setLinkApplyUrl(post.applyUrl || '');
     setLinkAdmitUrl(post.admitCardUrl || '');
     setLinkNotifUrl(post.notificationUrl || '');
     setLinkOfficialUrl(post.officialWebsite || '');
     setLinkLastDate(post.lastDate || '');
     setLinkStatus(post.status);
-    setEditingLinks(false);
-    setPdfModal({ open: false, docType: 'notification' });
-    try {
-      const savedChecklist = localStorage.getItem(`sarkari_checklist_${post.id}`);
-      setCheckedDocs(savedChecklist ? (JSON.parse(savedChecklist) as Record<string, boolean>) : {});
-    } catch {
-      setCheckedDocs({});
-    }
-  }, [post]);
+  }, [post, editingLinks]);
 
   // Automatically hydrate full official links for live-synced posts on open
   useEffect(() => {
